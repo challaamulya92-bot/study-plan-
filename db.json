@@ -1,0 +1,47 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "student@school.edu",
+      "password": "student123",
+      "name": "Jordan Smith",
+      "grade": "11th Grade"
+    },
+    {
+      "id": 2,
+      "name": "Amulya",
+      "email": "student12@school.edu",
+      "password": "student123",
+      "grade": "Student"
+    }
+  ],
+  "plans": [
+    {
+      "userId": 1,
+      "subjects": [
+        "Math",
+        "Physics",
+        "Chemistry"
+      ],
+      "examDate": "2026-05-07"
+    }
+  ],
+  "tasks": [],
+  "sessions": [
+    {
+      "token": "da5e0728389c83ae5cc9dbcb814d59f1a824bc3f24d9bd63",
+      "userId": 2,
+      "createdAt": "2026-04-16T13:26:11.260Z"
+    },
+    {
+      "token": "2131a8368339f4a77d3f7ac6fbe4548b426a9d9427ba0fde",
+      "userId": 2,
+      "createdAt": "2026-04-16T13:38:15.162Z"
+    },
+    {
+      "token": "eaaa86a7b0bd9a5b09a81dbdef2f1b79a460accf26cc1f2f",
+      "userId": 2,
+      "createdAt": "2026-04-16T13:39:11.777Z"
+    }
+  ]
+}

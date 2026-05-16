@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #00ffff;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #7edfff;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ffff;
+        }
+
+        .stat-label {
+            color: #7edfff;
+            font-size: 14px;
+        }
+
+        .tasks-section {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .section-title {
+            color: #00ffff;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(8, 15, 30, 0.95);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .task-checkbox {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .task-meta {
+            color: #7edfff;
+            font-size: 12px;
+        }
+
+        .task-completed .task-title {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .action-card {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .action-title {
+            color: #00ffff;
+            font-weight: 600;
+        }
+
+        .plan-creator {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 32px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .plan-creator h2 {
+            color: #00ffff;
+            margin-bottom: 12px;
+        }
+
+        .plan-creator p {
+            color: #7edfff;
+            margin-bottom: 24px;
+        }
+
+        .plan-creator .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .plan-creator label {
+            display: block;
+            color: #7edfff;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .plan-creator input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            background: rgba(8, 15, 30, 0.95);
+            color: #e7f4ff;
+            font-size: 16px;
+        }
+
+        .plan-creator input:focus {
+            outline: none;
+            border-color: #00f0ff;
+        }
+
+        .action-desc {
+            color: #7edfff;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #00f5ff 0%, #00c7ff 100%);
+            color: #05101f;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7edfff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Study Dashboard</h1>
+            <p>Welcome back! Here's your study progress.</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="progressPercent">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="daysLeft">0</div>
+                <div class="stat-label">Days Left</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <div class="action-card" onclick="window.location.href='notes.html'">
+                <div class="action-icon">📝</div>
+                <div class="action-title">Search Notes</div>
+                <div class="action-desc">Get instant study notes</div>
+            </div>
+            <div class="action-card" onclick="addCustomTask()">
+                <div class="action-icon">➕</div>
+                <div class="action-title">Add Task</div>
+                <div class="action-desc">Create custom study task</div>
+            </div>
+            <div class="action-card" onclick="window.location.href='plan.html'">
+                <div class="action-icon">📅</div>
+                <div class="action-title">View Plan</div>
+                <div class="action-desc">See full study schedule</div>
+            </div>
+            <div class="action-card" onclick="logout()">
+                <div class="action-icon">🚪</div>
+                <div class="action-title">Logout</div>
+                <div class="action-desc">Sign out of account</div>
+            </div>
+        </div>
+
+        <div class="tasks-section">
+            <div class="section-title">📋 Today's Tasks</div>
+            <div id="tasksList">
+                <div class="loading">Loading tasks...</div>
+            </div>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('studyPlannerToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            loadDashboard(); // This function already calls your API
+        }
+
+        let userPlan = null;
+
+        function showMessage(text, type = 'success') {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => msg.innerHTML = '', 5000);
+        }
+
+        function showPlanCreator() {
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="plan-creator">
+                    <h2>Create Your Study Plan</h2>
+                    <p>Let's get started by setting up your study plan. Enter your subjects and exam date.</p>
+                    
+                    <div class="form-group">
+                        <label for="subjects">Subjects (comma-separated)</label>
+                        <input type="text" id="subjects" placeholder="Math, Physics, Chemistry, Biology" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="examDate">Exam Date</label>
+                        <input type="date" id="examDate" required>
+                    </div>
+                    
+                    <button class="btn" onclick="createPlan()">Create Study Plan</button>
+                </div>
+            `;
+        }
+
+        async function createPlan() {
+            const subjectsText = document.getElementById('subjects').value;
+            const examDate = document.getElementById('examDate').value;
+
+            if (!subjectsText || !examDate) {
+                showMessage('Please enter subjects and exam date', 'error');
+                return;
+            }
+
+            const subjects = subjectsText.split(',').map(s => s.trim()).filter(s => s);
+
+            try {
+                const response = await fetch('/api/plans/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('studyPlannerToken')}`
+                    },
+                    body: JSON.stringify({ subjects, examDate })
+                });
+
+                if (response.ok) {
+                    showMessage('Study plan created successfully!');
+                    setTimeout(() => {
+                        window.location.reload(); // Reload to show the dashboard with the new plan
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    showMessage('Failed to create plan: ' + error.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Failed to create plan: ' + error.message, 'error');
+            }
+        }
+
+        async function loadTasks() {
+            try {
+                const response = await fetch('/api/dashboard', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('studyPlannerToken')}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load tasks');
+                }
+
+                const data = await response.json();
+                const tasks = data.tasks || [];
+
+                // Filter today's tasks (for now, show all tasks)
+                renderTasks(tasks);
+                updateStats(tasks);
+            } catch (error) {
+                document.getElementById('tasksList').innerHTML = '<div class="loading">Failed to load tasks</div>';
+                showMessage('Failed to load tasks: ' + error.message, 'error');
+            }
+        }
+
+        function renderTasks(tasks) {
+            const tasksList = document.getElementById('tasksList');
+
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<div class="loading">No tasks for today. Add some tasks or check your study plan!</div>';
+                return;
+            }
+
+            tasksList.innerHTML = tasks.map(task => `
+                <div class="task-item ${task.completed ? 'task-completed' : ''}">
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${task.id}', this.checked)">
+                    <div class="task-content">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">${task.subject} • ${task.due}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function toggleTask(taskId, completed) {
+            try {
+                // For now, we'll just show a message since the API doesn't have a toggle endpoint
+                showMessage(completed ? 'Task completed!' : 'Task marked incomplete');
+                // In a real implementation, you'd call an API endpoint to update the task
+                loadTasks(); // Refresh tasks
+            } catch (error) {
+                showMessage('Failed to update task: ' + error.message, 'error');
+            }
+        }
+
+        function updateStats(allTasks = []) {
+            if (!allTasks.length) {
+                // Load all tasks for stats
+                loadTasks().then(() => {
+                    // Stats will be calculated in loadTasks
+                });
+            } else {
+                calculateStats(allTasks);
+            }
+        }
+
+        function calculateStats(tasks) {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            let daysLeft = 0;
+            if (userPlan && userPlan.examDate) {
+                const exam = new Date(userPlan.examDate);
+                const today = new Date();
+                daysLeft = Math.ceil((exam - today) / (1000 * 60 * 60 * 24));
+                daysLeft = Math.max(0, daysLeft);
+            }
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('progressPercent').textContent = progress + '%';
+            document.getElementById('daysLeft').textContent = daysLeft;
+        }
+
+        async function addCustomTask() {
+            const title = prompt('Enter task title:');
+            const subject = prompt('Enter subject:');
+            const due = prompt('When is it due? (e.g., Today, Tomorrow, 3 days)');
+
+            if (!title || !subject || !due) {
+                showMessage('All fields are required', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/tasks/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('studyPlannerToken')}`
+                    },
+                    body: JSON.stringify({ title, subject, due })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to add task');
+                }
+
+                showMessage('Task added successfully!');
+                loadTasks();
+            } catch (error) {
+                showMessage('Failed to add task: ' + error.message, 'error');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('studyPlannerToken');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

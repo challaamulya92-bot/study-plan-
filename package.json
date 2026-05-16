@@ -1,0 +1,17 @@
+{
+  "name": "study-planner-backend",
+  "version": "1.0.0",
+  "description": "Study planner backend for login and dashboard with simple JSON database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "express": "^4.18.4"
+  },
+  "devDependencies": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

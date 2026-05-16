@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Plan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #00ffff;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #7edfff;
+        }
+
+        .plan-overview {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .overview-item {
+            background: rgba(8, 15, 30, 0.95);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .overview-item .label {
+            color: #7edfff;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .overview-item .value {
+            color: #00ffff;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .subjects-list {
+            color: #e0e0e0;
+        }
+
+        .subjects-list h3 {
+            color: #7edfff;
+            margin-bottom: 12px;
+        }
+
+        .subjects-list .subject-tag {
+            display: inline-block;
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            padding: 4px 12px;
+            border-radius: 16px;
+            margin: 4px 4px 0 0;
+            font-size: 14px;
+        }
+
+        .schedule-section {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .schedule-section h2 {
+            color: #00ffff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .day-card {
+            background: rgba(8, 15, 30, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .day-title {
+            color: #00ffff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .day-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .day-date {
+            color: #7edfff;
+            font-size: 14px;
+        }
+
+        .task-count {
+            color: #b0b0b0;
+            font-size: 12px;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #00ffff;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: rgba(0, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .task-item.completed {
+            background: rgba(0, 255, 0, 0.1);
+            border-left-color: #00ff00;
+        }
+
+        .task-checkbox {
+            margin-right: 16px;
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .task-meta .subject-tag {
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .task-priority {
+            font-size: 16px;
+        }
+
+        .task-content .title {
+            color: #e0e0e0;
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .due-date {
+            color: #b0b0b0;
+            font-size: 14px;
+        }
+
+        .no-tasks {
+            text-align: center;
+            padding: 40px;
+            color: #7edfff;
+            background: rgba(8, 15, 30, 0.95);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7edfff;
+        }
+
+        .nav-links {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .nav-links a {
+            color: #00ffff;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .no-plan {
+            text-align: center;
+            padding: 60px 40px;
+            color: #7edfff;
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .no-plan h2 {
+            color: #00ffff;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        .plan-actions {
+            margin-top: 24px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #00f5ff 0%, #00c7ff 100%);
+            color: #05101f;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            text-decoration: none;
+            color: #05101f;
+        }
+
+        .help-text {
+            margin-top: 12px;
+            color: #b0b0b0;
+            font-size: 14px;
+        }
+
+        .message {
+            margin: 20px 0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .message.error {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Study Plan</h1>
+            <p>Your complete study schedule and tasks</p>
+        </div>
+
+        <div id="planContent">
+            <div class="loading">Loading your study plan...</div>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="nav-links">
+            <a href="dashboard.html">← Back to Dashboard</a>
+            <a href="notes.html">Study Notes</a>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('studyPlannerToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            loadStudyPlan();
+        }
+
+        function showMessage(text, type = 'success') {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => msg.innerHTML = '', 5000);
+        }
+
+        async function loadStudyPlan() {
+            try {
+                // Load user's plan and tasks from API
+                const response = await fetch('/api/dashboard', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('studyPlannerToken')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.plan) {
+                        renderPlan(data.plan, data.tasks || []);
+                    } else {
+                        showNoPlan();
+                    }
+                } else {
+                    console.error('Failed to load plan');
+                    showNoPlan();
+                }
+            } catch (error) {
+                console.error('Error loading plan:', error);
+                showNoPlan();
+            }
+        }
+
+        function showNoPlan() {
+            const content = document.getElementById('planContent');
+            content.innerHTML = `
+                <div class="no-plan">
+                    <h2>📅 No Study Plan Yet</h2>
+                    <p>You haven't created a study plan yet. Let's get you started!</p>
+                    <div class="plan-actions">
+                        <a href="dashboard.html" class="btn-primary">Create Study Plan</a>
+                        <p class="help-text">Go to your dashboard to set up your subjects and exam date</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPlan(plan, tasks) {
+            const content = document.getElementById('planContent');
+
+            // Calculate stats
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed).length;
+            const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            // Group tasks by day
+            const tasksByDay = {};
+            tasks.forEach(task => {
+                // Use day field if available, otherwise group by due date
+                let dayKey = task.day || '1';
+                if (task.due && task.due.includes('day')) {
+                    const match = task.due.match(/(\d+)/);
+                    dayKey = match ? match[1] : '1';
+                }
+                if (!tasksByDay[dayKey]) {
+                    tasksByDay[dayKey] = [];
+                }
+                tasksByDay[dayKey].push(task);
+            });
+
+            // Sort days numerically
+            const sortedDays = Object.keys(tasksByDay).sort((a, b) => {
+                const aNum = parseInt(a) || 999;
+                const bNum = parseInt(b) || 999;
+                return aNum - bNum;
+            });
+
+            content.innerHTML = `
+                <div class="plan-overview">
+                    <div class="overview-grid">
+                        <div class="overview-item">
+                            <div class="label">Total Tasks</div>
+                            <div class="value">${totalTasks}</div>
+                        </div>
+                        <div class="overview-item">
+                            <div class="label">Completed</div>
+                            <div class="value">${completedTasks}</div>
+                        </div>
+                        <div class="overview-item">
+                            <div class="label">Progress</div>
+                            <div class="value">${completionRate}%</div>
+                        </div>
+                        <div class="overview-item">
+                            <div class="label">Exam Date</div>
+                            <div class="value">${plan.examDate ? new Date(plan.examDate).toLocaleDateString() : 'Not set'}</div>
+                        </div>
+                    </div>
+                    <div class="subjects-list">
+                        <h3>Study Subjects</h3>
+                        ${plan.subjects && plan.subjects.length > 0
+                            ? plan.subjects.map(subject => `<span class="subject-tag">${subject}</span>`).join('')
+                            : '<span class="subject-tag">No subjects specified</span>'}
+                    </div>
+                </div>
+
+                <div class="schedule-section">
+                    <h2>📅 Daily Study Schedule</h2>
+                    ${sortedDays.length > 0
+                        ? sortedDays.map(day => renderDay(day, tasksByDay[day])).join('')
+                        : '<div class="no-tasks">No tasks scheduled yet. Create a study plan first.</div>'}
+                </div>
+            `;
+        }
+
+        function renderDay(day, dayTasks) {
+            const dayDate = getDayDate(day);
+            const dayTitle = `Day ${day}`;
+            const completedCount = dayTasks.filter(t => t.completed).length;
+            const totalCount = dayTasks.length;
+
+            return `
+                <div class="day-card">
+                    <div class="day-header">
+                        <div class="day-title">${dayTitle}</div>
+                        <div class="day-info">
+                            <span class="day-date">${dayDate}</span>
+                            <span class="task-count">${completedCount}/${totalCount} completed</span>
+                        </div>
+                    </div>
+                    <ul class="task-list">
+                        ${dayTasks.map(task => renderTask(task)).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderTask(task) {
+            const completedClass = task.completed ? 'completed' : '';
+            const checkboxChecked = task.completed ? 'checked' : '';
+            const priority = task.completed ? '✅' : '⏳';
+
+            return `
+                <li class="task-item ${completedClass}">
+                    <input type="checkbox" class="task-checkbox" ${checkboxChecked} onchange="toggleTask('${task.id}', this.checked)">
+                    <div class="task-content">
+                        <div class="task-meta">
+                            <span class="subject-tag">${task.subject || 'General'}</span>
+                            <span class="task-priority">${priority}</span>
+                        </div>
+                        <div class="title">${task.title}</div>
+                        ${task.due ? `<div class="due-date">Due: ${task.due}</div>` : ''}
+                    </div>
+                </li>
+            `;
+        }
+
+        function getDayDate(day) {
+            const today = new Date();
+            const dayNum = parseInt(day) || 1;
+            const targetDate = new Date(today);
+            targetDate.setDate(today.getDate() + dayNum - 1);
+
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            return targetDate.toLocaleDateString('en-US', options);
+        }
+
+        async function toggleTask(taskId, completed) {
+            try {
+                const response = await fetch('/api/tasks/toggle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('studyPlannerToken')}`
+                    },
+                    body: JSON.stringify({ taskId, completed })
+                });
+
+                if (response.ok) {
+                    showMessage(completed ? 'Task completed! 🎉' : 'Task marked as pending', 'success');
+                    // Reload plan to update stats
+                    loadStudyPlan();
+                } else {
+                    showMessage('Failed to update task', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating task:', error);
+                showMessage('Error updating task', 'error');
+            }
+        }
+
+        // Make toggleTask available globally
+        window.toggleTask = toggleTask;
+    </script>
+</body>
+</html>

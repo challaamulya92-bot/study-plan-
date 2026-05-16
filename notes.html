@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #00ffff;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #7edfff;
+        }
+
+        .search-section {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            color: #7edfff;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+            background: rgba(8, 15, 30, 0.95);
+            color: #e0e0e0;
+            font-size: 16px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #00f0ff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #00f5ff 0%, #00c7ff 100%);
+            color: #05101f;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .notes-section {
+            background: rgba(4, 17, 39, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(0, 255, 255, 0.18);
+        }
+
+        .notes-content {
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .notes-content h2 {
+            color: #00ffff;
+            margin-bottom: 16px;
+        }
+
+        .notes-content h3 {
+            color: #7edfff;
+            margin: 20px 0 10px 0;
+        }
+
+        .notes-content p {
+            margin-bottom: 12px;
+        }
+
+        .notes-content ul, .notes-content ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+
+        .notes-content li {
+            margin-bottom: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7edfff;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .nav-links {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .nav-links a {
+            color: #00ffff;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Study Notes</h1>
+            <p>Get instant study notes for any topic</p>
+        </div>
+
+        <div class="search-section">
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <select id="subject">
+                    <option value="">Select a subject...</option>
+                    <option value="math">Mathematics</option>
+                    <option value="physics">Physics</option>
+                    <option value="chemistry">Chemistry</option>
+                    <option value="biology">Biology</option>
+                    <option value="english">English</option>
+                    <option value="history">History</option>
+                    <option value="geography">Geography</option>
+                    <option value="computer-science">Computer Science</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="topic">Topic</label>
+                <input type="text" id="topic" placeholder="e.g., Algebra, Newton's Laws, Organic Chemistry">
+            </div>
+            <button class="btn" onclick="generateNotes()">Get Notes</button>
+        </div>
+
+        <div class="notes-section">
+            <div id="notesContent">
+                <div class="loading">Select a subject and topic to get study notes</div>
+            </div>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="nav-links">
+            <a href="dashboard.html">← Back to Dashboard</a>
+            <a href="plan.html">View Study Plan</a>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('studyPlannerToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            loadUserSubjects();
+        }
+
+        function showMessage(text, type = 'success') {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => msg.innerHTML = '', 5000);
+        }
+
+        async function loadUserSubjects() {
+            try {
+                // Load subjects from API
+                const response = await fetch('/api/dashboard', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('studyPlannerToken')}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const subjects = data.plan?.subjects || [];
+                    populateSubjectDropdown(subjects);
+                } else {
+                    console.log('Could not load user subjects from API');
+                }
+            } catch (error) {
+                console.log('Could not load user subjects');
+            }
+        }
+
+        function populateSubjectDropdown(subjects) {
+            const select = document.getElementById('subject');
+            // Clear existing options except the first
+            select.innerHTML = '<option value="">Select a subject...</option>';
+
+            // Add user's subjects
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject.toLowerCase().replace(/\s+/g, '-');
+                option.textContent = subject;
+                select.appendChild(option);
+            });
+        }
+
+        async function generateNotes() {
+            const subject = document.getElementById('subject').value;
+            const topic = document.getElementById('topic').value.trim();
+
+            if (!subject || !topic) {
+                showMessage('Please select a subject and enter a topic', 'error');
+                return;
+            }
+
+            const notesContent = document.getElementById('notesContent');
+            notesContent.innerHTML = '<div class="loading">Generating notes...</div>';
+
+            try {
+                // Try to get AI-generated notes first
+                const aiNotes = await generateAINotes(subject, topic);
+                if (aiNotes) {
+                    notesContent.innerHTML = aiNotes;
+                    return;
+                }
+            } catch (error) {
+                console.log('AI generation failed, using fallback');
+            }
+
+            // Fallback to predefined notes
+            const fallbackNotes = getFallbackNotes(subject, topic);
+            notesContent.innerHTML = fallbackNotes;
+        }
+
+        async function generateAINotes(subject, topic) {
+            // This would integrate with OpenAI API
+            // For now, we'll use fallback notes
+            return null;
+        }
+
+        function getFallbackNotes(subject, topic) {
+            const notes = {
+                'math': {
+                    'algebra': `
+                        <h2>Algebra Fundamentals</h2>
+                        <h3>Key Concepts</h3>
+                        <ul>
+                            <li><strong>Variables and Constants:</strong> Variables represent unknown values, constants are fixed values</li>
+                            <li><strong>Expressions:</strong> Combinations of variables, constants, and operations</li>
+                            <li><strong>Equations:</strong> Statements that two expressions are equal</li>
+                        </ul>
+                        <h3>Basic Operations</h3>
+                        <ul>
+                            <li>Addition: Combine like terms</li>
+                            <li>Subtraction: Change signs and add</li>
+                            <li>Multiplication: Use distributive property</li>
+                            <li>Division: Multiply both sides by reciprocal</li>
+                        </ul>
+                        <h3>Solving Linear Equations</h3>
+                        <ol>
+                            <li>Simplify both sides</li>
+                            <li>Isolate the variable term</li>
+                            <li>Isolate the variable</li>
+                            <li>Check your solution</li>
+                        </ol>
+                    `,
+                    'calculus': `
+                        <h2>Calculus Basics</h2>
+                        <h3>Limits</h3>
+                        <p>Limits describe the behavior of a function as it approaches a specific value.</p>
+                        <h3>Derivatives</h3>
+                        <p>The derivative measures the rate of change of a function.</p>
+                        <ul>
+                            <li>Power Rule: d/dx[x^n] = n*x^(n-1)</li>
+                            <li>Product Rule: d/dx[f*g] = f'*g + f*g'</li>
+                            <li>Chain Rule: d/dx[f(g(x))] = f'(g(x)) * g'(x)</li>
+                        </ul>
+                        <h3>Integrals</h3>
+                        <p>Integration is the reverse process of differentiation.</p>
+                    `,
+                    'geometry': `
+                        <h2>Geometry Fundamentals</h2>
+                        <h3>Basic Shapes</h3>
+                        <ul>
+                            <li><strong>Triangle:</strong> Three sides, three angles</li>
+                            <li><strong>Quadrilateral:</strong> Four sides, four angles</li>
+                            <li><strong>Circle:</strong> All points equidistant from center</li>
+                        </ul>
+                        <h3>Key Formulas</h3>
+                        <ul>
+                            <li>Area of triangle: (1/2) × base × height</li>
+                            <li>Area of rectangle: length × width</li>
+                            <li>Circumference of circle: 2πr</li>
+                            <li>Area of circle: πr²</li>
+                        </ul>
+                    `
+                },
+                'physics': {
+                    'newtons-laws': `
+                        <h2>Newton's Laws of Motion</h2>
+                        <h3>First Law (Inertia)</h3>
+                        <p>An object at rest stays at rest, and an object in motion stays in motion unless acted upon by an unbalanced force.</p>
+                        <h3>Second Law (F = ma)</h3>
+                        <p>The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass.</p>
+                        <h3>Third Law (Action-Reaction)</h3>
+                        <p>For every action, there is an equal and opposite reaction.</p>
+                        <h3>Applications</h3>
+                        <ul>
+                            <li>Seatbelts prevent injury during sudden stops</li>
+                            <li>Rockets work by expelling gas downward</li>
+                            <li>Walking involves pushing backward on the ground</li>
+                        </ul>
+                    `,
+                    'energy': `
+                        <h2>Energy and Work</h2>
+                        <h3>Types of Energy</h3>
+                        <ul>
+                            <li><strong>Kinetic Energy:</strong> Energy of motion (KE = ½mv²)</li>
+                            <li><strong>Potential Energy:</strong> Stored energy</li>
+                            <li><strong>Thermal Energy:</strong> Heat energy</li>
+                            <li><strong>Electrical Energy:</strong> Energy from electric charges</li>
+                        </ul>
+                        <h3>Law of Conservation of Energy</h3>
+                        <p>Energy cannot be created or destroyed, only transformed from one form to another.</p>
+                        <h3>Work-Energy Theorem</h3>
+                        <p>The work done on an object equals its change in kinetic energy.</p>
+                    `,
+                    'electricity': `
+                        <h2>Electricity Basics</h2>
+                        <h3>Key Concepts</h3>
+                        <ul>
+                            <li><strong>Voltage:</strong> Electrical potential difference</li>
+                            <li><strong>Current:</strong> Flow of electric charge</li>
+                            <li><strong>Resistance:</strong> Opposition to current flow</li>
+                        </ul>
+                        <h3>Ohm's Law</h3>
+                        <p>V = I × R (Voltage = Current × Resistance)</p>
+                        <h3>Circuits</h3>
+                        <ul>
+                            <li><strong>Series Circuit:</strong> Components connected end-to-end</li>
+                            <li><strong>Parallel Circuit:</strong> Components connected across common points</li>
+                        </ul>
+                    `
+                },
+                'chemistry': {
+                    'organic-chemistry': `
+                        <h2>Organic Chemistry</h2>
+                        <h3>Hydrocarbons</h3>
+                        <ul>
+                            <li><strong>Alkanes:</strong> Saturated hydrocarbons (C_nH_(2n+2))</li>
+                            <li><strong>Alkenes:</strong> Unsaturated hydrocarbons with double bonds</li>
+                            <li><strong>Alkynes:</strong> Unsaturated hydrocarbons with triple bonds</li>
+                        </ul>
+                        <h3>Functional Groups</h3>
+                        <ul>
+                            <li>Alcohols: -OH group</li>
+                            <li>Carboxylic acids: -COOH group</li>
+                            <li>Amines: -NH2 group</li>
+                            <li>Ketones: C=O group</li>
+                        </ul>
+                        <h3>Reactions</h3>
+                        <ul>
+                            <li>Substitution reactions</li>
+                            <li>Addition reactions</li>
+                            <li>Elimination reactions</li>
+                            <li>Oxidation-reduction reactions</li>
+                        </ul>
+                    `,
+                    'periodic-table': `
+                        <h2>The Periodic Table</h2>
+                        <h3>Organization</h3>
+                        <ul>
+                            <li><strong>Periods:</strong> Horizontal rows</li>
+                            <li><strong>Groups/Families:</strong> Vertical columns</li>
+                            <li><strong>Metals:</strong> Left side and bottom</li>
+                            <li><strong>Nonmetals:</strong> Right side and top</li>
+                        </ul>
+                        <h3>Trends</h3>
+                        <ul>
+                            <li><strong>Atomic Radius:</strong> Decreases left to right, increases top to bottom</li>
+                            <li><strong>Ionization Energy:</strong> Increases left to right, decreases top to bottom</li>
+                            <li><strong>Electronegativity:</strong> Increases left to right, decreases top to bottom</li>
+                        </ul>
+                        <h3>Important Groups</h3>
+                        <ul>
+                            <li>Group 1: Alkali metals (Li, Na, K)</li>
+                            <li>Group 2: Alkaline earth metals (Be, Mg, Ca)</li>
+                            <li>Group 17: Halogens (F, Cl, Br)</li>
+                            <li>Group 18: Noble gases (He, Ne, Ar)</li>
+                        </ul>
+                    `,
+                    'chemical-reactions': `
+                        <h2>Chemical Reactions</h2>
+                        <h3>Types of Reactions</h3>
+                        <ul>
+                            <li><strong>Synthesis:</strong> A + B → AB</li>
+                            <li><strong>Decomposition:</strong> AB → A + B</li>
+                            <li><strong>Single Replacement:</strong> A + BC → AC + B</li>
+                            <li><strong>Double Replacement:</strong> AB + CD → AD + CB</li>
+                        </ul>
+                        <h3>Balancing Equations</h3>
+                        <ol>
+                            <li>Write the unbalanced equation</li>
+                            <li>Count atoms on each side</li>
+                            <li>Add coefficients to balance atoms</li>
+                            <li>Check the final equation</li>
+                        </ol>
+                        <h3>Reaction Rates</h3>
+                        <p>Factors affecting reaction rates:</p>
+                        <ul>
+                            <li>Temperature</li>
+                            <li>Concentration</li>
+                            <li>Surface area</li>
+                            <li>Catalysts</li>
+                        </ul>
+                    `
+                },
+                'biology': {
+                    'cell-structure': `
+                        <h2>Cell Structure and Function</h2>
+                        <h3>Cell Theory</h3>
+                        <ul>
+                            <li>All living things are made of cells</li>
+                            <li>Cells are the basic unit of life</li>
+                            <li>All cells come from pre-existing cells</li>
+                        </ul>
+                        <h3>Cell Organelles</h3>
+                        <ul>
+                            <li><strong>Nucleus:</strong> Control center, contains DNA</li>
+                            <li><strong>Mitochondria:</strong> Powerhouse, produces energy</li>
+                            <li><strong>Ribosomes:</strong> Protein synthesis</li>
+                            <li><strong>Endoplasmic Reticulum:</strong> Protein and lipid transport</li>
+                            <li><strong>Golgi Apparatus:</strong> Modifies and packages proteins</li>
+                        </ul>
+                        <h3>Cell Membrane</h3>
+                        <p>Semi-permeable barrier that controls what enters and leaves the cell.</p>
+                    `,
+                    'photosynthesis': `
+                        <h2>Photosynthesis</h2>
+                        <h3>The Process</h3>
+                        <p>Plants convert light energy into chemical energy (glucose).</p>
+                        <h3>Equation</h3>
+                        <p>6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂</p>
+                        <h3>Stages</h3>
+                        <ul>
+                            <li><strong>Light-dependent reactions:</strong> Occur in thylakoids, produce ATP and NADPH</li>
+                            <li><strong>Light-independent reactions (Calvin Cycle):</strong> Occur in stroma, produce glucose</li>
+                        </ul>
+                        <h3>Requirements</h3>
+                        <ul>
+                            <li>Light energy</li>
+                            <li>Carbon dioxide</li>
+                            <li>Water</li>
+                            <li>Chlorophyll</li>
+                        </ul>
+                    `,
+                    'dna-replication': `
+                        <h2>DNA Replication</h2>
+                        <h3>Semi-Conservative Replication</h3>
+                        <p>Each new DNA molecule contains one original strand and one new strand.</p>
+                        <h3>Steps</h3>
+                        <ol>
+                            <li>DNA helicase unwinds the double helix</li>
+                            <li>DNA polymerase adds complementary nucleotides</li>
+                            <li>Ligase joins the fragments</li>
+                            <li>Two identical DNA molecules are formed</li>
+                        </ol>
+                        <h3>Key Enzymes</h3>
+                        <ul>
+                            <li><strong>Helicase:</strong> Unwinds DNA</li>
+                            <li><strong>Polymerase:</strong> Adds nucleotides</li>
+                            <li><strong>Ligase:</strong> Joins DNA fragments</li>
+                            <li><strong>Primase:</strong> Makes RNA primers</li>
+                        </ul>
+                    `
+                }
+            };
+
+            // Get notes for the subject
+            const subjectNotes = notes[subject];
+            if (!subjectNotes) {
+                return `<h2>${topic}</h2><p>Sorry, no predefined notes available for this subject. Try searching for a different topic or subject.</p>`;
+            }
+
+            // Try to find exact match first
+            if (subjectNotes[topic.toLowerCase().replace(/\s+/g, '-')]) {
+                return subjectNotes[topic.toLowerCase().replace(/\s+/g, '-')];
+            }
+
+            // Try partial matches
+            for (const [key, content] of Object.entries(subjectNotes)) {
+                if (topic.toLowerCase().includes(key) || key.includes(topic.toLowerCase())) {
+                    return content;
+                }
+            }
+
+            // Return general subject notes
+            const generalTopics = Object.keys(subjectNotes);
+            return `
+                <h2>${topic} (${subject.replace('-', ' ')})</h2>
+                <p>Here are some key topics in ${subject.replace('-', ' ')}:</p>
+                <ul>
+                    ${generalTopics.map(t => `<li><strong>${t.replace('-', ' ')}:</strong> ${getTopicDescription(subject, t)}</li>`).join('')}
+                </ul>
+                <p>Try searching for one of these specific topics for detailed notes.</p>
+            `;
+        }
+
+        function getTopicDescription(subject, topic) {
+            const descriptions = {
+                'math': {
+                    'algebra': 'Solving equations and working with variables',
+                    'calculus': 'Rates of change and accumulation',
+                    'geometry': 'Shapes, sizes, and properties of space'
+                },
+                'physics': {
+                    'newtons-laws': 'Fundamental principles of motion',
+                    'energy': 'Work, power, and conservation laws',
+                    'electricity': 'Electric charges and circuits'
+                },
+                'chemistry': {
+                    'organic-chemistry': 'Carbon compounds and reactions',
+                    'periodic-table': 'Elements and their properties',
+                    'chemical-reactions': 'How substances change and combine'
+                },
+                'biology': {
+                    'cell-structure': 'Building blocks of life',
+                    'photosynthesis': 'How plants make food',
+                    'dna-replication': 'How genetic information is copied'
+                }
+            };
+
+            return descriptions[subject]?.[topic] || 'Key concepts and principles';
+        }
+
+        // Initialize
+        document.getElementById('subject').addEventListener('change', function() {
+            document.getElementById('topic').focus();
+        });
+    </script>
+</body>
+</html>
